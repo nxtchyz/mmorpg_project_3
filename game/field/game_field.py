@@ -2,6 +2,7 @@ from collections.abc import Iterable
 from copy import deepcopy
 from typing import TYPE_CHECKING
 
+from game.base.building import Building
 from game.factories.unit_factory import UnitFactory
 from game.field.game_field_iterator import GameFieldIterator
 from game.terrain.terrain_map import TerrainMap
@@ -62,7 +63,16 @@ class GameField:
         self._bases.append(base)
 
     def is_free(self, x: int, y: int) -> bool:
-        return self.is_inside(x, y) and self._cells[y][x] is None and not self.terrain_map.has_base(x, y)
+        return (
+            self.is_inside(x, y) and self._cells[y][x] is None
+            and not self.terrain_map.has_base(x, y) and self.terrain_map.building_at(x, y) is None
+        )
+
+    def place_building(self, building: Building) -> None:
+        self._check_inside(building.x, building.y)
+        if not self.is_free(building.x, building.y):
+            raise ValueError("Клетка для постройки занята")
+        self.terrain_map._place_building(building)
 
     def is_full(self) -> bool:
         return self._count >= self._max_units
@@ -225,7 +235,8 @@ class GameField:
         rows = [border]
         for y, row in enumerate(self._cells):
             cells = " ".join(
-                unit.get_symbol() if unit else "B" if self.terrain_map.has_base(x, y) else " "
+                unit.get_symbol() if unit else "B" if self.terrain_map.has_base(x, y)
+                else "K" if self.terrain_map.building_at(x, y) else " "
                 for x, unit in enumerate(row)
             )
             rows.append(f"X {cells} X")

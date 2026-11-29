@@ -121,6 +121,9 @@ class Unit(Observable, ABC):
         self._attack_bonus = attack
         self._speed_bonus = speed
 
+    def upgrade_attack(self) -> None:
+        self._attack = Attack(self._attack.value + 2)
+
     def finish_action(self) -> None:
         self._armor_bonus = self._attack_bonus = self._speed_bonus = 0
 

@@ -1,0 +1,41 @@
+from typing import Protocol
+
+from game.units.unit_kind import UnitKind
+
+
+class GameFacade(Protocol):
+    def process_input(self, line: str) -> str:
+        ...
+
+    def create_unit(self, kind: UnitKind, x: int, y: int) -> str:
+        ...
+
+    def move_unit(self, unit_id: str, x: int, y: int) -> str:
+        ...
+
+    def attack(self, unit_id: str, target_id: str) -> str:
+        ...
+
+    def collect_resource(self, unit_id: str) -> str:
+        ...
+
+    def heal(self, unit_id: str) -> str:
+        ...
+
+    def build_building(self, kind: str, x: int, y: int) -> str:
+        ...
+
+    def research(self, technology: str) -> str:
+        ...
+
+    def distribute_resources(self, amount: int, building_id: str) -> str:
+        ...
+
+    def produce_unit(self, kind: UnitKind, building_id: str, x: int, y: int) -> str:
+        ...
+
+    def get_stats(self, section: str = "all") -> str:
+        ...
+
+    def help(self) -> str:
+        ...

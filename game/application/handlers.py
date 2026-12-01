@@ -26,6 +26,7 @@ class UnitHandler(Handler):
         "attack": "attack <id> target <id>",
         "collect": "collect <id>",
         "heal": "heal <id>",
+        "interact": "interact <id>",
     }
 
     def parse(self, words: list[str]) -> Command:
@@ -38,6 +39,8 @@ class UnitHandler(Handler):
                 return commands.AttackCommand(uid, target)
             case ["collect", uid]:
                 return commands.CollectResourceCommand(uid)
+            case ["interact", uid]:
+                return commands.InteractCommand(uid)
             case ["heal", uid]:
                 return commands.HealCommand(uid)
         raise ValueError(f"Формат: {self.usage[words[0]]}")

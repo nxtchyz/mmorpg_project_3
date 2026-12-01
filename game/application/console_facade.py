@@ -30,6 +30,9 @@ class ConsoleFacade(GameFacade):
     def collect_resource(self, unit_id: str) -> str:
         return f"Собрано ресурсов: {self._game.collect_resource(unit_id)}"
 
+    def interact(self, unit_id: str) -> str:
+        return f"Величина эффекта: {self._game.interact(unit_id)}"
+
     def heal(self, unit_id: str) -> str:
         return f"Восстановлено HP: {self._game.heal(unit_id)}"
 

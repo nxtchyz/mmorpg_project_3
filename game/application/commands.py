@@ -97,6 +97,14 @@ class StatsCommand(Command):
 
 
 @dataclass(frozen=True)
+class InteractCommand(Command):
+    unit_id: str
+
+    def execute(self, receiver: GameFacade) -> str:
+        return receiver.interact(self.unit_id)
+
+
+@dataclass(frozen=True)
 class HelpCommand(Command):
     def execute(self, receiver: GameFacade) -> str:
         return receiver.help()

@@ -19,6 +19,9 @@ class GameFacade(Protocol):
     def collect_resource(self, unit_id: str) -> str:
         ...
 
+    def interact(self, unit_id: str) -> str:
+        ...
+
     def heal(self, unit_id: str) -> str:
         ...
 

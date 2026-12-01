@@ -48,6 +48,9 @@ class GameMediator:
     def collect_resource(self, unit_id: str) -> int:
         return self._interact(unit_id, TreasureChest, "На клетке нет сундука")
 
+    def interact(self, unit_id: str) -> int:
+        return self.base.field.interact(self._unit(unit_id))
+
     def heal(self, unit_id: str) -> int:
         return self._interact(unit_id, EnergySource, "На клетке нет источника")
 

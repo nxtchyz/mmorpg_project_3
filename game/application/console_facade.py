@@ -1,0 +1,75 @@
+from game.application.game_facade import GameFacade
+from game.application.game_mediator import GameMediator
+from game.application.handlers import BaseHandler, QueryHandler, UnitHandler
+from game.units.unit_kind import UnitKind
+
+
+class ConsoleFacade(GameFacade):
+    def __init__(self, mediator: GameMediator) -> None:
+        self._game = mediator
+        self._handler = UnitHandler(BaseHandler(QueryHandler()))
+
+    def process_input(self, line: str) -> str:
+        try:
+            command = self._handler.handle(line)
+            return command.execute(self)
+        except (ValueError, KeyError, IndexError, OverflowError) as error:
+            return f"Ошибка: {error}"
+
+    def create_unit(self, kind: UnitKind, x: int, y: int) -> str:
+        unit = self._game.create_unit(kind, x, y)
+        return f"Создан {unit.get_type()} на {unit.position}, ID {unit.unit_id}"
+
+    def move_unit(self, unit_id: str, x: int, y: int) -> str:
+        self._game.move_unit(unit_id, x, y)
+        return f"Юнит перемещён на ({x}, {y})"
+
+    def attack(self, unit_id: str, target_id: str) -> str:
+        return f"Нанесён урон: {self._game.attack(unit_id, target_id)}"
+
+    def collect_resource(self, unit_id: str) -> str:
+        return f"Собрано ресурсов: {self._game.collect_resource(unit_id)}"
+
+    def heal(self, unit_id: str) -> str:
+        return f"Восстановлено HP: {self._game.heal(unit_id)}"
+
+    def build_building(self, kind: str, x: int, y: int) -> str:
+        building = self._game.build_building(kind, x, y)
+        return f"Построена казарма на ({x}, {y}), ID {building.building_id}"
+
+    def research(self, technology: str) -> str:
+        self._game.research(technology)
+        return f"Завершено исследование {technology}"
+
+    def distribute_resources(self, amount: int, building_id: str) -> str:
+        self._game.distribute_resources(amount, building_id)
+        return f"Казарме выделено ресурсов: {amount}"
+
+    def produce_unit(self, kind: UnitKind, building_id: str, x: int, y: int) -> str:
+        unit = self._game.produce_unit(kind, building_id, x, y)
+        return f"Произведён {unit.get_type()} на {unit.position}, ID {unit.unit_id}"
+
+    def get_stats(self, section: str = "all") -> str:
+        if section not in ("all", "units", "buildings", "resources", "research"):
+            raise ValueError("Неизвестный раздел статистики")
+        base = self._game.base
+        lines = []
+        if section == "all":
+            lines.append(f"База: HP {base.health.value}, защита {base.defense_level}, войска {base.size()}/{base.max_units}")
+        if section in ("all", "units"):
+            lines.append("Юниты:")
+            lines.extend(f"{unit.unit_id} — {unit}, скорость {unit.speed}, дальность {unit.attack_range}" for unit in base.field)
+        if section in ("all", "buildings"):
+            lines.append("Здания:")
+            for b in base.buildings():
+                lines.append(f"{b.building_id} — {b.kind} ({b.x}, {b.y}), резерв {base.reserved(b.building_id)}")
+        if section in ("all", "resources"):
+            lines.append(f"Казна: {base.resources}, свободно: {base.available}")
+        if section in ("all", "research"):
+            lines.append("Исследования: " + (", ".join(base.technologies) or "нет"))
+        return "\n".join(lines)
+
+    def help(self) -> str:
+        forms = [*UnitHandler.usage.values(), *BaseHandler.usage.values(), *QueryHandler.usage.values()]
+        kinds = ", ".join(kind.value for kind in UnitKind)
+        return "\n".join([*forms, f"Виды юнитов: {kinds}"])
